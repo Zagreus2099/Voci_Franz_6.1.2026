@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Französisch Vokabeltrainer 🇫🇷</title>
+<style>
+* { box-sizing: border-box; }
+body {
+ margin: 0;
+ font-family: Arial, sans-serif;
+ background: #f3f4fa;
+ color: #20243a;
+ padding: 24px 16px;
+}
+.app {
+ max-width: 600px;
+ margin: auto;
+}
+h1 { text-align: center; }
+.subtitle { text-align: center; color: #777; }
+.stats {
+ display: flex;
+ justify-content: space-around;
+ margin: 25px 0;
+ gap: 10px;
+}
+.stat {
+ background: white;
+ border-radius: 14px;
+ padding: 14px;
+ text-align: center;
+ flex: 1;
+}
+.stat strong { display: block; font-size: 24px; }
+.progress {
+ height: 9px;
+ background: #ddd;
+ border-radius: 10px;
+ overflow: hidden;
+}
+#bar { height: 100%; width: 0; background: #7564dc; }
+.card {
+ background: white;
+ border-radius: 24px;
+ min-height: 260px;
+ margin: 25px 0;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ padding: 25px;
+ text-align: center;
+ box-shadow: 0 5px 20px #0001;
+ cursor: pointer;
+}
+#word { font-size: 30px; font-weight: bold; }
+#hint { margin-top: 20px; color: #888; }
+button {
+ border: none;
+ border-radius: 13px;
+ padding: 15px;
+ font-size: 16px;
+ cursor: pointer;
+}
+.flip { width: 100%; background: #7564dc; color: white; }
+.actions {
+ display: flex;
+ gap: 12px;
+ margin-top: 12px;
+}
+.actions button { flex: 1; }
+.no { background: #ffe5e5; color: #b52c39; }
+.yes { background: #dff5e6; color: #19763a; }
+.other {
+ display: flex;
+ gap: 10px;
+ margin-top: 20px;
+}
+.other button { flex: 1; background: #e5e5ef; }
+select {
+ padding: 12px;
+ border-radius: 10px;
+ border: 1px solid #ddd;
+ width: 100%;
+ background: white;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🇫🇷 Vokabeltrainer</h1>
+<p class="subtitle">Französisch lernen – Karte für Karte</p>
+<select id="direction" onchange="reset()">
+<option value="de">Deutsch → Französisch</option>
+<option value="fr">Französisch → Deutsch</option>
+</select>
+<div class="stats">
+<div class="stat">Karte<strong id="count">1</strong></div>
+<div class="stat">Gewusst<strong id="known">0</strong></div>
+<div class="stat">Offen<strong id="open">0</strong></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="card" onclick="flip()">
+<div id="word"></div>
+<div id="hint">Tippe auf die Karte, um die Antwort zu sehen</div>
+</div>
+<button class="flip" onclick="flip()">🔄 Karte umdrehen</button>
+<div class="actions">
+<button class="no" onclick="answer(false)">✕ Noch üben</button>
+<button class="yes" onclick="answer(true)">✓ Gewusst</button>
+</div>
+<div class="other">
+<button onclick="prev()">← Zurück</button>
+<button onclick="shuffle()">🔀 Mischen</button>
+<button onclick="next()">Weiter →</button>
+</div>
+</div>
+<script>
+const cards = [
+["bekannt","connu / connue"],
+["niemand (Subjekt)","personne ne…"],
+["das Radio","la radio"],
+["ein Podcast","un podcast"],
+["begeistert","emballé / emballée"],
+["niemand (Objekt)","ne… personne"],
+["klar; natürlich","évidemment"],
+["Das ist stinklangweilig.","C'est rasoir."],
+["sehr; unheimlich viel","énormément"],
+["ein Kreuz","une croix"],
+["ein Gebäude","un bâtiment"],
+["ein Wohnsitz","une résidence"],
+["der Staatspräsident","le président de la République"],
+["ein Angestellter","un employé / une employée"],
+["ein Besucher","un visiteur / une visiteuse"],
+["ein Staatschef","un chef d'État"],
+["nett","gentiment"],
+["kürzlich; neulich","récemment"],
+["unbekannt","inconnu / inconnue"],
+["ein Porträt","un portrait"],
+["durch; von","par"],
+["eine Kleidung; ein Outfit","une tenue"],
+["etwas zeichnen","dessiner qc"],
+["nichts","rien ne…"],
+["ändern; sich verändern","changer"],
+["ein Stift","un crayon"],
+["ein Ort","un endroit"],
+["ein Stadion","un stade"],
+["Tennis","le tennis"],
+["ein Tennisplatz","un court"],
+["das Recht haben, etwas zu tun","avoir le droit de faire qc"],
+["häufig; oft","couramment"],
+["rund","rond / ronde"],
+["ein Aufnahmestudio","un studio"],
+["an etwas teilnehmen","assister à qc"],
+["so; auf diese Weise","ainsi"],
+["ein Organisator","un organisateur / une organisatrice"],
+["etwas verstecken","cacher qc"],
+["ein Stab; ein Taktstock","une baguette"],
+["ein Möbelstück","un meuble"],
+["Marokko","le Maroc"],
+["möglich","possible"],
+["sich mit jemandem austauschen","échanger avec qn"],
+["regelmäßig","régulier / régulière"],
+["ein Austausch","un échange"],
+["eine Postkarte","une carte postale"],
+["der Sommer","l'été (m.)"],
+["draußen; im Freien","dehors"],
+["eine Felsbucht","une calanque"],
+["der Kajak","le kayak"],
+["Fan von etwas sein","être fan de qn / qc"],
+["ein Abonnement","un abonnement"],
+["Das ist der Wahnsinn!","C'est la folie !"],
+["ein Korken; ein Verkehrsstau","un bouchon"],
+["ein Gefängnis","une prison"],
+["ein Freund; eine Freundin","un pote / une pote"],
+["eine Gebrauchsanweisung","un mode d'emploi"],
+["ein Marathon","un marathon"],
+["eine Broschüre","une brochure"],
+["etwas verpassen","manquer qc"],
+["über etwas nachdenken","réfléchir à"],
+["Angst haben, etwas zu tun","avoir peur de faire qc"],
+["das Heimweh","le mal du pays"],
+["ein Zweifel","un doute"],
+["sofort","tout de suite"],
+["jemanden ermutigen","encourager qn"],
+["eine Erfahrung","une expérience"],
+["einzigartig","unique"],
+["ein Fortschritt","un progrès"],
+["eine Kultur","une culture"],
+["schließlich; zum Schluss","finalement"],
+["sich entscheiden","se décider"],
+["eine Website","un site"],
+["leicht","facile"],
+["sich für etwas interessieren","s'intéresser à qc"],
+["eine Anzeige","une annonce"],
+["mit jemandem chatten","chatter avec qn"],
+["etwas behalten","garder qc"],
+["ein Ordner; eine Akte","un dossier"],
+["etwas regeln","régler qc"],
+["Ostern","Pâques (f., pl.)"],
+["nach einem Ort hinunterfahren","descendre à"],
+["ungeduldig","impatient / impatiente"],
+["weggehen","s'en aller"],
+["sich fühlen","se sentir"],
+["ein Couscous","un couscous"]
+];
+let index = 0;
+let flipped = false;
+let known = new Set();
+let wrong = new Set();
+function render() {
+ const c = cards[index];
+ const direction = document.getElementById("direction").value;
+ document.getElementById("word").textContent =
+   flipped ? (direction === "de" ? c[1] : c[0])
+           : (direction === "de" ? c[0] : c[1]);
+ document.getElementById("hint").textContent =
+   flipped ? "Antwort" : "Tippe auf die Karte, um die Antwort zu sehen";
+ document.getElementById("count").textContent =
+   `${index + 1}/${cards.length}`;
+ document.getElementById("known").textContent = known.size;
+ document.getElementById("open").textContent =
+   cards.length - known.size;
+ document.getElementById("bar").style.width =
+   (known.size / cards.length * 100) + "%";
+}
+function flip() {
+ flipped = !flipped;
+ render();
+}
+function answer(correct) {
+ known.delete(index);
+ wrong.delete(index);
+ if (correct) known.add(index);
+ else wrong.add(index);
+ next();
+}
+function next() {
+ index = (index + 1) % cards.length;
+ flipped = false;
+ render();
+}
+function prev() {
+ index = (index - 1 + cards.length) % cards.length;
+ flipped = false;
+ render();
+}
+function shuffle() {
+ for (let i = cards.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [cards[i], cards[j]] = [cards[j], cards[i]];
+ }
+ index = 0;
+ flipped = false;
+ known.clear();
+ wrong.clear();
+ render();
+}
+function reset() {
+ index = 0;
+ flipped = false;
+ render();
+}
+render();
+</script>
+</body>
+</html>
